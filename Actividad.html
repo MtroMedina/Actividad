@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jerarquía de Operadores - Evaluación</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #eef5ff, #f8fbff);
+      color: #1f2937;
+    }
+    header {
+      background: linear-gradient(90deg, #1d4ed8, #2563eb);
+      color: white;
+      text-align: center;
+      padding: 28px 16px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.12);
+    }
+    header h1 { margin: 0 0 8px; font-size: clamp(1.8rem, 4vw, 2.8rem); }
+    header p { margin: 0; opacity: .95; }
+
+    .container {
+      width: min(1050px, 92%);
+      margin: 28px auto;
+    }
+
+    .card {
+      background: white;
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 26px rgba(15, 23, 42, .08);
+    }
+
+    .instructions h2, .results h2 { margin-top: 0; color: #1d4ed8; }
+
+    .rule {
+      background: #eff6ff;
+      border-left: 5px solid #2563eb;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-weight: bold;
+      line-height: 1.6;
+    }
+
+    .student-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    label { font-weight: bold; display: block; margin-bottom: 6px; }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+    }
+    input:focus { border-color: #2563eb; }
+
+    .exercise {
+      display: grid;
+      grid-template-columns: 55px 1fr minmax(150px, 210px) 170px;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .exercise:last-child { border-bottom: none; }
+
+    .number {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      background: #2563eb;
+      color: white;
+      border-radius: 50%;
+      font-weight: bold;
+    }
+
+    .expression {
+      font-size: 1.25rem;
+      font-weight: bold;
+      letter-spacing: .4px;
+    }
+
+    .feedback {
+      min-height: 28px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .correct { color: #15803d; }
+    .incorrect { color: #b91c1c; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 20px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: .2s;
+    }
+    button:hover { transform: translateY(-2px); }
+    .primary { background: #16a34a; color: white; }
+    .secondary { background: #2563eb; color: white; }
+    .ghost { background: #e2e8f0; color: #0f172a; }
+
+    .results {
+      display: none;
+      text-align: center;
+    }
+    .score {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #1d4ed8;
+      margin: 10px 0;
+    }
+
+    .progress {
+      height: 16px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 18px auto;
+      max-width: 600px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      transition: width .4s ease;
+    }
+
+    footer {
+      text-align: center;
+      padding: 22px;
+      color: #64748b;
+      font-size: .9rem;
+    }
+
+    @media (max-width: 760px) {
+      .exercise {
+        grid-template-columns: 44px 1fr;
+      }
+      .exercise input, .feedback {
+        grid-column: 2;
+      }
+      .feedback { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🧠 Jerarquía de Operadores</h1>
+    <p>Resuelve, escribe tu respuesta y comprueba cuánto aprendiste.</p>
+  </header>
+
+  <main class="container">
+    <section class="card instructions">
+      <h2>Indicaciones</h2>
+      <p>Resuelve cada operación aplicando correctamente la jerarquía de operadores.</p>
+      <div class="rule">
+        1. Paréntesis → 2. Potencias → 3. Multiplicación y división → 4. Suma y resta
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="student-info">
+        <div>
+          <label for="studentName">Nombre del alumno</label>
+          <input type="text" id="studentName" placeholder="Escribe tu nombre">
+        </div>
+        <div>
+          <label for="group">Grupo</label>
+          <input type="text" id="group" placeholder="Ejemplo: 1° A">
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div id="exerciseList"></div>
+
+      <div class="actions">
+        <button class="primary" onclick="gradeExercises()">✅ Evaluar respuestas</button>
+        <button class="secondary" onclick="newExercises()">🔄 Nuevos ejercicios</button>
+        <button class="ghost" onclick="clearAnswers()">🧹 Limpiar respuestas</button>
+      </div>
+    </section>
+
+    <section class="card results" id="results">
+      <h2>Resultado</h2>
+      <div id="studentResult"></div>
+      <div class="score" id="scoreText"></div>
+      <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+      <p id="message"></p>
+    </section>
+  </main>
+
+  <footer>
+    Actividad interactiva de Matemáticas · Jerarquía de Operadores
+  </footer>
+
+  <script>
+    let exercises = [];
+
+    function rand(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function makeExercise(type) {
+      let a, b, c, d, expression, answer;
+
+      switch(type) {
+        case 1:
+          a = rand(2, 12); b = rand(2, 10); c = rand(2, 8);
+          expression = `${a} + ${b} × ${c}`;
+          answer = a + b * c;
+          break;
+
+        case 2:
+          a = rand(2, 10); b = rand(2, 10); c = rand(2, 8);
+          expression = `(${a} + ${b}) × ${c}`;
+          answer = (a + b) * c;
+          break;
+
+        case 3:
+          b = rand(2, 9); c = rand(2, 7);
+          a = b * rand(2, 8);
+          expression = `${a} ÷ ${b} + ${c}`;
+          answer = a / b + c;
+          break;
+
+        case 4:
+          a = rand(2, 9); b = rand(2, 8); c = rand(2, 9); d = rand(1, 8);
+          expression = `${a} × ${b} - ${c} + ${d}`;
+          answer = a * b - c + d;
+          break;
+
+        case 5:
+          a = rand(2, 8); b = rand(2, 6); c = rand(2, 6);
+          expression = `${a} + ${b}² - ${c}`;
+          answer = a + b**2 - c;
+          break;
+
+        case 6:
+          a = rand(2, 8); b = rand(2, 7); c = rand(2, 6); d = rand(2, 6);
+          expression = `(${a} + ${b}) × ${c} - ${d}`;
+          answer = (a + b) * c - d;
+          break;
+
+        case 7:
+          c = rand(2, 6); d = rand(2, 6);
+          b = rand(2, 7);
+          a = b * rand(3, 8);
+          expression = `${a} ÷ ${b} + ${c} × ${d}`;
+          answer = a / b + c * d;
+          break;
+
+        case 8:
+          a = rand(2, 7); b = rand(2, 6); c = rand(2, 8);
+          expression = `${a}² + (${b} × ${c})`;
+          answer = a**2 + (b * c);
+          break;
+
+        case 9:
+          a = rand(3, 9); b = rand(2, 7); c = rand(2, 5);
+          expression = `(${a} - ${b})² + ${c}`;
+          answer = (a - b)**2 + c;
+          break;
+
+        default:
+          a = rand(3, 8); b = rand(2, 6); c = rand(2, 5); d = rand(2, 5);
+          expression = `${a} + ${b} × (${c} + ${d})`;
+          answer = a + b * (c + d);
+      }
+
+      return { expression, answer };
+    }
+
+    function newExercises() {
+      exercises = [];
+      const list = document.getElementById("exerciseList");
+      list.innerHTML = "";
+
+      for (let i = 0; i < 10; i++) {
+        const ex = makeExercise(i + 1);
+        exercises.push(ex);
+
+        const row = document.createElement("div");
+        row.className = "exercise";
+        row.innerHTML = `
+          <div class="number">${i + 1}</div>
+          <div class="expression">${ex.expression} =</div>
+          <input type="number" step="any" id="answer${i}" placeholder="Tu respuesta">
+          <div class="feedback" id="feedback${i}"></div>
+        `;
+        list.appendChild(row);
+      }
+
+      document.getElementById("results").style.display = "none";
+    }
+
+    function gradeExercises() {
+      let correct = 0;
+
+      exercises.forEach((ex, i) => {
+        const input = document.getElementById(`answer${i}`);
+        const feedback = document.getElementById(`feedback${i}`);
+        const value = parseFloat(input.value);
+
+        if (input.value.trim() === "") {
+          feedback.textContent = "Sin responder";
+          feedback.className = "feedback incorrect";
+          return;
+        }
+
+        if (Math.abs(value - ex.answer) < 0.0001) {
+          correct++;
+          feedback.textContent = "✔ Correcto";
+          feedback.className = "feedback correct";
+        } else {
+          feedback.textContent = `✘ Correcta: ${ex.answer}`;
+          feedback.className = "feedback incorrect";
+        }
+      });
+
+      const percent = Math.round((correct / exercises.length) * 100);
+      const grade10 = (correct / exercises.length * 10).toFixed(1);
+      const name = document.getElementById("studentName").value.trim() || "Alumno";
+
+      document.getElementById("studentResult").textContent =
+        `${name}, obtuviste ${correct} de ${exercises.length} respuestas correctas.`;
+
+      document.getElementById("scoreText").textContent =
+        `Calificación: ${grade10} / 10  ·  ${percent}%`;
+
+      document.getElementById("progressBar").style.width = `${percent}%`;
+
+      let message = "";
+      if (percent === 100) message = "🏆 ¡Excelente! Dominas la jerarquía de operadores.";
+      else if (percent >= 80) message = "🌟 Muy buen trabajo. Revisa los ejercicios que fallaste.";
+      else if (percent >= 60) message = "👍 Vas bien. Conviene practicar un poco más.";
+      else message = "📘 Necesitas reforzar la jerarquía de operadores. Intenta una nueva ronda.";
+
+      document.getElementById("message").textContent = message;
+      document.getElementById("results").style.display = "block";
+      document.getElementById("results").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function clearAnswers() {
+      exercises.forEach((_, i) => {
+        document.getElementById(`answer${i}`).value = "";
+        const fb = document.getElementById(`feedback${i}`);
+        fb.textContent = "";
+        fb.className = "feedback";
+      });
+      document.getElementById("results").style.display = "none";
+    }
+
+    newExercises();
+  </script>
+</body>
+</html>
